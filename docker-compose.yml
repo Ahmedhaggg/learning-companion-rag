@@ -31,17 +31,53 @@ services:
     container_name: lc-backend
     ports:
       - "8000:8000"
+    volumes:
+      - uploads_data:/app/uploads
     env_file:
       - ./backend/.env
     depends_on:
       - qdrant
       - postgres
+      - redis
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: lc-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lc-celery-worker
+    command: uv run celery -A app.core.celery_app worker --loglevel=info
+    volumes:
+      - uploads_data:/app/uploads
+    env_file:
+      - ./backend/.env
+    environment:
+      - POSTGRES_HOST=postgres
+      - QDRANT_HOST=qdrant
+      - REDIS_HOST=redis
+    depends_on:
+      - postgres
+      - qdrant
+      - redis
     networks:
       - app-network
 
 volumes:
   qdrant_data:
   postgres_data:
+  redis_data:
+  uploads_data:
 
 networks:
   app-network:

@@ -9,8 +9,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes import upload, chat, quiz
+from app.api.routes import upload, chat, quiz, book
 from app.core.exceptions import register_exception_handlers
+from app.db.postgres import init_postgres
 
 
 @asynccontextmanager
@@ -20,8 +21,9 @@ async def lifespan(app: FastAPI):
     Startup: initialize Qdrant collection, verify Postgres connection.
     Shutdown: cleanup resources.
     """
+    # Initialize Postgres
+    await init_postgres()
     # TODO: Initialize Qdrant collection
-    # TODO: Verify Postgres connection
     yield
     # TODO: Cleanup resources
 
@@ -42,6 +44,7 @@ def create_app() -> FastAPI:
     app.include_router(upload.router, prefix="/api", tags=["Upload"])
     app.include_router(chat.router, prefix="/api", tags=["Chat"])
     app.include_router(quiz.router, prefix="/api", tags=["Quiz & Flashcards"])
+    app.include_router(book.router, prefix="/api", tags=["Books"])
 
     return app
 
