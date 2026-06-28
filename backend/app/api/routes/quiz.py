@@ -11,7 +11,6 @@ from app.models.quiz import (
 
 router = APIRouter()
 
-
 @router.post("/quiz", response_model=QuizResponse)
 async def generate_quiz(request: QuizRequest):
     """Generate a quiz from book content on a given topic."""

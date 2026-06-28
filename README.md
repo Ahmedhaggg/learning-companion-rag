@@ -13,18 +13,41 @@ AI-powered learning platform that transforms technical books into interactive, p
 
 ## Quick Start
 
+### 1. Configure Environment
+Create a `.env` file inside the `backend/` directory:
 ```bash
-# 1. Start infrastructure
-docker compose up -d qdrant postgres
-
-# 2. Setup backend
-cd backend
-uv sync
-cp .env.example .env   # edit values as needed
-
-# 3. Run development server
-uv run uvicorn app.main:app --reload
+cp backend/.env.example backend/.env
+# Edit values as needed (defaults are pre-configured for Docker Compose)
 ```
+
+### Option A: Run Everything via Docker Compose (Recommended)
+This starts the backend, PostgreSQL database, and Qdrant vector database in containers:
+```bash
+# From the project root
+docker compose up --build
+```
+* **API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+* **Qdrant Dashboard**: [http://localhost:6333/dashboard](http://localhost:6333/dashboard)
+
+---
+
+### Option B: Run Locally for Development
+If you want to run the FastAPI server directly on your host machine:
+
+1. **Start the database services only**:
+   ```bash
+   docker compose up postgres qdrant -d
+   ```
+2. **Install backend dependencies**:
+   ```bash
+   cd backend
+   uv sync
+   ```
+3. **Run the local development server**:
+   ```bash
+   uv run uvicorn app.main:app --reload
+   ```
+
 
 ## Project Structure
 

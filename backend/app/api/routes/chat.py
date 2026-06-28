@@ -10,4 +10,4 @@ router = APIRouter()
 @router.post("/chat", response_model=ChatResponse)
 async def chat_with_book(request: ChatRequest):
     """Ask a question about an uploaded book using RAG."""
-    raise NotImplementedError
+    book = repositories.book_repository.get_book(request.book_id)
