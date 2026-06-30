@@ -42,8 +42,9 @@ class Settings(BaseSettings):
         return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/0"
 
     # ── Embedding model ──────────────────────────────────────────────
-    EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
-    EMBEDDING_DIMENSIONS: int = 384
+    EMBEDDING_MODEL: str = "embed-english-v3.0"
+    EMBEDDING_DIMENSIONS: int = 1024
+    COHERE_API_KEY: str = ""
 
     # ── LLM provider ────────────────────────────────────────────────
     LLM_PROVIDER: str = "ollama"
