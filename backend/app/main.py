@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes import upload, chat, quiz, book
+from app.api.routes import chat, quiz, book
 from app.core.exceptions import register_exception_handlers
 from app.db.postgres import init_postgres
 
@@ -41,7 +41,6 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     # Register routers
-    app.include_router(upload.router, prefix="/api", tags=["Upload"])
     app.include_router(chat.router, prefix="/api", tags=["Chat"])
     app.include_router(quiz.router, prefix="/api", tags=["Quiz & Flashcards"])
     app.include_router(book.router, prefix="/api", tags=["Books"])

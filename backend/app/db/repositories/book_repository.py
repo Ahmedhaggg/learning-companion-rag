@@ -1,18 +1,15 @@
 """CRUD operations for books and chapters."""
 
-from typing import Annotated
-from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from datetime import datetime, timezone
 
-from app.db.postgres import get_session
-from app.db.models import Book
+from app.db.models import Book, Chapter
 
 
 class BookRepository:
-    def __init__(self, session: Annotated[AsyncSession, Depends(get_session)]):
+    def __init__(self, session: AsyncSession):
         self.session = session
 
     async def create_book(
@@ -30,7 +27,7 @@ class BookRepository:
             created_at=datetime.now(timezone.utc),
         )
         self.session.add(book)
-        await self.session.commit()
+        await self.session.flush()
         await self.session.refresh(book)
         return book
 
@@ -54,6 +51,47 @@ class BookRepository:
         book = result.scalars().first()
         if book:
             book.status = status
-            await self.session.commit()
+            await self.session.flush()
             await self.session.refresh(book)
         return book
+
+    async def create_chapters(self, chapters: list[Chapter]) -> list[Chapter]:
+        """Bulk insert chapters and return them."""
+        self.session.add_all(chapters)
+        await self.session.flush()
+        for chap in chapters:
+            await self.session.refresh(chap)
+        return chapters
+
+    async def get_book_chapters(self, book_id: int) -> list[Chapter]:
+        """Fetch all chapters for a given book ordered by chapter number."""
+        result = await self.session.execute(
+            select(Chapter)
+            .where(Chapter.book_id == book_id)
+            .order_by(Chapter.chapter_number)
+        )
+        return list(result.scalars().all())
+
+    async def save_chapters(self, book_id: int, sections: list[dict]) -> dict[int, int]:
+        """Create chapters from extracted sections, save them to the DB, and return a mapping of chapter_number -> chapter_id."""
+        db_chapters = [
+            Chapter(
+                book_id=book_id,
+                chapter_number=sec["chapter_number"],
+                title=sec["chapter_title"]
+            )
+            for sec in sections
+        ]
+        
+        self.session.add_all(db_chapters)
+        await self.session.flush()
+        for chap in db_chapters:
+            await self.session.refresh(chap)
+
+        # Update parent book's total chapters count
+        book = await self.get_book(book_id)
+        if book:
+            book.total_chapters = len(db_chapters)
+            await self.session.flush()
+            
+        return {c.chapter_number: c.id for c in db_chapters}

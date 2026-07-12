@@ -68,3 +68,23 @@ def get_embeddings_batch(texts: list[str], input_type: str = "search_document") 
         raise
     except Exception as e:
         raise EmbeddingFailedError(f"Failed to generate embeddings via Cohere API: {str(e)}") from e
+
+
+class EmbeddingService:
+    """Service abstraction for generating document embeddings with automatic batching."""
+
+    def __init__(self, batch_size: int = 96):
+        self.batch_size = batch_size
+
+    async def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        """Generate embedding vectors for a list of document strings, handling batching internally."""
+        if not texts:
+            return []
+            
+        embeddings = []
+        for i in range(0, len(texts), self.batch_size):
+            batch = texts[i : i + self.batch_size]
+            batch_embeddings = get_embeddings_batch(batch, input_type="search_document")
+            embeddings.extend(batch_embeddings)
+            
+        return embeddings

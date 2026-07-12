@@ -5,7 +5,7 @@ from functools import wraps
 from celery import Celery
 
 from app.core.config import settings
-from app.db.postgres import init_postgres, engine
+from app.db.postgres import init_postgres, db
 
 # Initialize Celery app
 celery_app = Celery(
@@ -41,12 +41,11 @@ def async_task(f):
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
 
-        # Automatically initialize postgres if engine is not set up
-        global engine
-        from app.db import postgres
-        if postgres.engine is None:
+        # Automatically initialize the Database singleton if not yet set up
+        if db.engine is None:
             loop.run_until_complete(init_postgres())
 
         return loop.run_until_complete(f(*args, **kwargs))
 
     return wrapper
+
